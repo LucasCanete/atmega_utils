@@ -14,7 +14,7 @@ void Buzzer::init(){
   ddr |= (1<<pin);
 
   //configure timer 1 (16 bit)
-  TCCR1A = (1 << COM1A0);   // toggle OC1A
+  TCCR1A = (1 << COM1A0);   // toggle OC1A on compare match
   TCCR1B = (1 << WGM12);    // CTC mode
 
 }
@@ -26,7 +26,7 @@ void Buzzer::playMario(){
     for(size_t i=0;i<len;i++){
 
         //if(buttonState_ref == ButtonState::State::PRESSED) break;
-        
+
       uint16_t duration = 1000 / marioTempo[i];
 
       buzz(marioMelody[i]);
@@ -37,11 +37,11 @@ void Buzzer::playMario(){
 
       buzz(0);
       _delay_ms(20);
-        
-       
+
+
     }
 
-   
+
 }
 
 void Buzzer::playPiratesOfTheCaribbean(){
@@ -50,7 +50,7 @@ void Buzzer::playPiratesOfTheCaribbean(){
   for(size_t i=0;i<len;i++){
 
       //if(buttonState_ref == ButtonState::State::PRESSED) break;
-      
+
     uint16_t duration = 1000 / piratesTempo[i];
 
     buzz(piratesMelody[i]);
@@ -61,8 +61,8 @@ void Buzzer::playPiratesOfTheCaribbean(){
 
     buzz(0);
     _delay_ms(20);
-      
-      
+
+
   }
 
 }
@@ -74,7 +74,7 @@ void Buzzer::playHarryPotter(){
   for(size_t i=0;i<len;i++){
 
       //if(buttonState_ref == ButtonState::State::PRESSED) break;
-      
+
     uint16_t duration = 1000 / hpTempo[i];
 
     buzz(hpMelody[i]);
@@ -85,8 +85,8 @@ void Buzzer::playHarryPotter(){
 
     buzz(0);
     _delay_ms(20);
-      
-      
+
+
   }
 
 }
@@ -97,7 +97,7 @@ void Buzzer::playSuccess(){
   for(size_t i=0;i<len;i++){
 
       //if(buttonState_ref == ButtonState::State::PRESSED) break;
-      
+
     uint16_t duration = 1000 / successTempo[i];
 
     buzz(successMelody[i]);
@@ -108,8 +108,8 @@ void Buzzer::playSuccess(){
 
     buzz(0);
     _delay_ms(20);
-      
-      
+
+
   }
 
 }
@@ -120,7 +120,7 @@ void Buzzer::playError(){
   for(size_t i=0;i<len;i++){
 
       //if(buttonState_ref == ButtonState::State::PRESSED) break;
-      
+
     uint16_t duration = 1000 / errorTempo[i];
 
     buzz(errorMelody[i]);
@@ -131,8 +131,8 @@ void Buzzer::playError(){
 
     buzz(0);
     _delay_ms(20);
-      
-      
+
+
   }
 }
 
@@ -142,7 +142,7 @@ void Buzzer::playWarning(){
   for(size_t i=0;i<len;i++){
 
       //if(buttonState_ref == ButtonState::State::PRESSED) break;
-      
+
     uint16_t duration = 1000 / warningTempo[i];
 
     buzz(warningMelody[i]);
@@ -153,8 +153,8 @@ void Buzzer::playWarning(){
 
     buzz(0);
     _delay_ms(20);
-      
-      
+
+
   }
 }
 
@@ -163,20 +163,25 @@ void Buzzer::playWarning(){
 void Buzzer::buzz(uint16_t freq){
 
   // for the timer
-  TCCR1B &= ~((1<<CS12)|(1<<CS11)|(1<<CS10));
-  //TCCR1B = (TCCR1B & ~((1<<CS12)|(1<<CS11)|(1<<CS10))) | (1<<CS11);
+  TCCR1B &= ~((1<<CS12)|(1<<CS11)|(1<<CS10)); //no clock source
+
 
   if(freq == 0){
-      port &= ~(1 << pin);
+      TCCR1A &= ~(1<<COM1A0) | (1<<COM1A1); //Normal port operation, OC1A/OC1B disconnected.
+      port &= ~(1 << pin); //turn off port
       return;
   }
+
+  //Toggle OC1A/OC1B on compare match
+  TCCR1A |= (1<<COM1A0);
+  TCCR1A &= ~(1<<COM1A1);
 
   uint16_t ocr = (F_CPU / (2UL * 8UL * freq)) - 1;
 
   OCR1A = ocr;
-  TCNT1 = 0;                 // reiniciar contador
+  TCNT1 = 0;                 // restart counter
 
-  TCCR1B |= (1 << CS11);     // prescaler 8
-  //TCCR1B = (TCCR1B & ~((1<<CS12)|(1<<CS11)|(1<<CS10))) | (1<<CS11);
+  //TCCR1B |= (1 << CS11);     // prescaler 8
+
+  TCCR1B = (TCCR1B & ~((1<<CS12)|(1<<CS11)|(1<<CS10))) | (1<<CS11);// prescaler 8
 }
-

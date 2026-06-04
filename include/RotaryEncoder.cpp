@@ -1,9 +1,14 @@
 #include "RotaryEncoder.h"
 
 
-#if 1
-RotaryEncoder::RotaryEncoder(volatile uint8_t *buttonDDR, uint8_t buttonPin, volatile uint8_t *DTDDR, uint8_t DTPin, volatile uint8_t *CLKDDR, uint8_t CLKPin):
-buttonDDR_(buttonDDR), buttonPin_(buttonPin), DTDDR_(DTDDR), DTPin_(DTPin), CLKDDR_(CLKDDR), CLKPin_(CLKPin){
+
+RotaryEncoder::RotaryEncoder(
+    volatile uint8_t *buttonDirectionReg,volatile uint8_t *buttonPinReg, uint8_t buttonPin,
+    volatile uint8_t *dataDirectionReg, volatile uint8_t *dataPinReg, uint8_t dataPin,
+    volatile uint8_t *clockDirectionReg, volatile uint8_t *clockPinReg, uint8_t clockPin):
+    buttonDirectionReg_(buttonDirectionReg),buttonPinReg_(buttonPinReg) ,buttonPin_(buttonPin),
+    dataDirectionReg_(dataDirectionReg),dataPinReg_(dataPinReg) ,dataPin_(dataPin),
+    clockDirectionReg_(clockDirectionReg),clockPinReg_(clockPinReg) ,clockPin_(clockPin){
 
 }
 
@@ -11,38 +16,34 @@ buttonDDR_(buttonDDR), buttonPin_(buttonPin), DTDDR_(DTDDR), DTPin_(DTPin), CLKD
 void RotaryEncoder::init(){
 
   //button, dt and clk as inputs
-  *buttonDDR_ &= ~(1 << buttonPin_);
-  *DTDDR_ &= ~(1 << DTPin_);
-  *CLKDDR_ &= ~(1<< CLKPin_);
-
-  //assign ports from data direction register (actually pins and not ports because they are inputs)
-  buttonPort_ = buttonDDR_ - 1;
-  CLKPort_ = CLKDDR_ - 1;
-  DTPort_ = DTDDR_ - 1;
+  *buttonDirectionReg_ &= ~(1 << buttonPin_);
+  *dataDirectionReg_ &= ~(1 << dataPin_);
+  *clockDirectionReg_ &= ~(1 << clockPin_);
 
 }
 
 //Rising EDGE
-rotary_direction_t RotaryEncoder::getDirection() {
-  currentclkstate = *CLKPort_ & (1 << CLKPin_);
+Direction RotaryEncoder::getDirection() {
+  currentclkstate =  *clockPinReg_ & (1 << clockPin_) ? 1:0;
 
-  rotary_direction_t direction = NONE;
+  Direction direction = Direction::NONE;
+  //Direction direction = NONE;
 
-  if (currentclkstate != lastclkstate &&currentclkstate==0){
-    uint8_t DT_State = *DTPort_ & (1 << DTPin_);
+  if (currentclkstate != lastclkstate && currentclkstate==0){
 
-    if (DT_State != currentclkstate) direction = CLOCKWISE; //change if eventually wrong
+    uint8_t DT_State = *dataPinReg_ & (1 << dataPin_)? 1:0;
 
-    else if (DT_State == currentclkstate) direction = COUNTERCLOCKWISE; //change if eventually wrong
+    if (DT_State != currentclkstate) direction = Direction::CLOCKWISE; //change if eventually wrong
+
+    else direction = Direction::COUNTERCLOCKWISE; //change if eventually wrong
   }
   lastclkstate = currentclkstate;
   return direction;
+
 }
 
 
 uint8_t RotaryEncoder::readButton() const {
-  return *buttonPort_ & (1 << buttonPin_);
+  return *buttonPinReg_ & (1 << buttonPin_) ? 1:0 ;
 
 }
-
-#endif

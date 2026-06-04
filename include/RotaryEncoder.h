@@ -4,45 +4,56 @@
  Lucas Canete
 */
 
-#if 1
+
 
 #ifndef ROTARYENCODER_H
 #define ROTARYENCODER_H
 
+
 #include <stdint.h>
 #include <avr/io.h>
 
-typedef enum {
-	CLOCKWISE, //default value 0
+
+enum class Direction {
+    CLOCKWISE, //default value 0
 	COUNTERCLOCKWISE, //default value 1
 	NONE
-} rotary_direction_t;
+};
+
+
+// typedef enum {
+// 	CLOCKWISE, //default value 0
+// 	COUNTERCLOCKWISE, //default value 1
+// 	NONE
+// } rotary_direction_t;
 
 class RotaryEncoder{
     public:
-      RotaryEncoder(volatile uint8_t *buttonDDR, uint8_t buttonPin, volatile uint8_t *DTDDR, uint8_t DTPin, volatile uint8_t *CLKDDR, uint8_t CLKPin);
+      RotaryEncoder(
+          volatile uint8_t *buttonDirectionReg, volatile uint8_t *buttonPinReg, uint8_t buttonPin,
+          volatile uint8_t *dataDirectionReg, volatile uint8_t *dataPinReg, uint8_t dataPin,
+          volatile uint8_t *clockDirectionReg, volatile uint8_t *clockPinReg,uint8_t clockPin);
 
       void init();
-      rotary_direction_t getDirection();
+      Direction getDirection();
       uint8_t readButton() const;
 
     private:
       uint8_t currentclkstate;
-      uint8_t lastclkstate = 0;
+      uint8_t lastclkstate = 1;
 
-      volatile uint8_t *buttonDDR_;
+      volatile uint8_t *buttonDirectionReg_;
       uint8_t buttonPin_;
-      volatile uint8_t *buttonPort_;
+      volatile uint8_t *buttonPinReg_;
 
-      volatile uint8_t *DTDDR_;
-      uint8_t DTPin_;
-      volatile  uint8_t *DTPort_;
+      volatile uint8_t *dataDirectionReg_;
+      uint8_t dataPin_;
+      volatile  uint8_t *dataPinReg_;
 
-      volatile uint8_t *CLKDDR_;
-      uint8_t CLKPin_;
-      volatile uint8_t *CLKPort_;
+      volatile uint8_t *clockDirectionReg_;
+      uint8_t clockPin_;
+      volatile uint8_t *clockPinReg_;
 
 };
 
-#endif
 #endif

@@ -122,6 +122,8 @@ clean:
 	rm -rf $(BUILD_DIR)/*.o
 	rm -rf $(BUILD_DIR)/*.elf
 	rm -rf $(BUILD_DIR)/*.hex
+	rm -rf $(CURDIR)/*.elf
+	rm -rf $(CURDIR)/*.hex
 
 ##########------------------------------------------------------##########
 ##########              Programmer-specific details             ##########
